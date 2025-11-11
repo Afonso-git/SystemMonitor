@@ -1,94 +1,56 @@
 package com.example.systemmonitor
 
-
-import android.content.Intent
-import android.content.IntentFilter
 import android.os.Bundle
-import android.os.Debug
-import android.os.Handler
-import android.os.Looper
-import android.os.Process
-import android.widget.TextView
+import android.view.Menu
+import android.view.MenuItem
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
-import com.example.systemmonitor.R
+import androidx.navigation.fragment.NavHostFragment
+import androidx.navigation.ui.setupWithNavController
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.switchmaterial.SwitchMaterial
+import androidx.appcompat.widget.Toolbar
 
 class MainActivity : AppCompatActivity() {
-    private lateinit var cpuInfo: TextView
-    private lateinit var memoryInfo: TextView
-    private lateinit var batteryInfo: TextView
-    private lateinit var batteryReceiver: BatteryReceiver
-    private lateinit var themeSwitch: SwitchMaterial
-
-    private val handler = Handler(Looper.getMainLooper())
-    private lateinit var infoUpdateRunnable: Runnable
-    private val UPDATE_DELAY_MS = 1000L
 
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
-
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        cpuInfo = findViewById(R.id.cpuInfo)
-        memoryInfo = findViewById(R.id.memoryInfo)
-        batteryInfo = findViewById(R.id.batteryInfo)
-        themeSwitch = findViewById(R.id.themeSwitch)
+        val toolbar: Toolbar = findViewById(R.id.toolbar)
 
-        // Registrar receiver para bateria
-        batteryReceiver = BatteryReceiver(batteryInfo)
-        val intentFilter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
-        registerReceiver(batteryReceiver, intentFilter)
+        // --- Setup Navigation ---
+        val navHostFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment
+        val navController = navHostFragment.navController
+        val bottomNavView = findViewById<BottomNavigationView>(R.id.bottom_nav_view)
+        bottomNavView.setupWithNavController(navController)
+    }
 
-        // --- Phase 2: Set up theme switch listener ---
-        themeSwitch.setOnCheckedChangeListener { _, isChecked ->
-            if (isChecked) {
-                // The switch is on, so set the theme to Dark
-                AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
-            } else {
-                // The switch is off, so set the theme to Light
-                AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
+
+
+    // This method inflates the menu (shows the button)
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menuInflater.inflate(R.menu.main_activity_menu, menu)
+        return true
+    }
+
+    // This method handles clicks on the menu button
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        return when (item.itemId) {
+            R.id.action_change_theme -> {
+                // Toggle between light and dark mode
+                val currentNightMode = AppCompatDelegate.getDefaultNightMode()
+                if (currentNightMode == AppCompatDelegate.MODE_NIGHT_YES) {
+                    AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
+                } else {
+                    AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
+                }
+                true
             }
+            else -> super.onOptionsItemSelected(item)
         }
-
-        val isNightMode = resources.configuration.uiMode and
-                android.content.res.Configuration.UI_MODE_NIGHT_MASK ==
-                android.content.res.Configuration.UI_MODE_NIGHT_YES
-        themeSwitch.isChecked = isNightMode
-
-        // --- Phase 1: Set up runnable ---
-        infoUpdateRunnable = Runnable {
-            updateSystemInfo() // Call our existing update function
-            handler.postDelayed(infoUpdateRunnable, UPDATE_DELAY_MS) // Schedule it to run again
-    }
-    }
-    private fun updateSystemInfo() {
-        cpuInfo.text = "Process ID: ${Process.myPid()}"
-
-        val nativeHeapAllocatedKiB = Debug.getNativeHeapAllocatedSize() / 1024
-        memoryInfo.text = "Native Heap Allocated: $nativeHeapAllocatedKiB KB"
-    }
-
-    override fun onResume() {
-        super.onResume()
-        // --- Phase 1: Start the updates when the app is visible ---
-        handler.post(infoUpdateRunnable)
-    }
-
-    override fun onPause() {
-        super.onPause()
-        // --- Phase 1: Stop the updates when the app is not visible to save power ---
-        handler.removeCallbacks(infoUpdateRunnable)
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        // Unregister the battery receiver
-        unregisterReceiver(batteryReceiver)
-        // Defensive coding: ensure the handler callbacks are removed when the app is destroyed.
-        handler.removeCallbacks(infoUpdateRunnable)
     }
 }
 
