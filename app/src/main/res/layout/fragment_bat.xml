@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".BatFragment">
+
+    <!-- Title -->
+
+    <!-- Battery Level -->
+
+    <TextView
+        android:id="@+id/titleBattery"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="84dp"
+        android:text="Battery Status"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.498"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <ProgressBar
+        android:id="@+id/batteryProgressBar"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="0dp"
+        android:layout_height="24dp"
+        android:layout_marginStart="32dp"
+        android:layout_marginTop="224dp"
+        android:layout_marginEnd="32dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/titleBattery"
+        tools:progress="85" />
+
+    <TextView
+        android:id="@+id/batteryLevelText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:textSize="16sp"
+        app:layout_constraintEnd_toEndOf="@+id/batteryProgressBar"
+        app:layout_constraintStart_toStartOf="@+id/batteryProgressBar"
+        app:layout_constraintTop_toBottomOf="@+id/batteryProgressBar"
+        tools:text="85%" />
+
+    <!-- More Details -->
+    <TextView
+        android:id="@+id/batteryHealthText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:textSize="18sp"
+        app:layout_constraintStart_toStartOf="@+id/batteryProgressBar"
+        app:layout_constraintTop_toBottomOf="@+id/batteryLevelText"
+        tools:text="Health: Good" />
+
+    <TextView
+        android:id="@+id/batteryTemperatureText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:textSize="18sp"
+        app:layout_constraintStart_toStartOf="@+id/batteryHealthText"
+        app:layout_constraintTop_toBottomOf="@+id/batteryHealthText"
+        tools:text="Temperature: 30.5°C" />
+
+    <TextView
+        android:id="@+id/batteryStatusText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:textSize="18sp"
+        app:layout_constraintStart_toStartOf="@+id/batteryTemperatureText"
+        app:layout_constraintTop_toBottomOf="@+id/batteryTemperatureText"
+        tools:text="Status: Discharging" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

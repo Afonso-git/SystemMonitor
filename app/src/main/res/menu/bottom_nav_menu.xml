@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/navigation_cpu"
+        android:icon="@drawable/icon_cpu"
+        android:title="CPU" />
+
+    <item
+        android:id="@+id/navigation_mem"
+        android:icon="@drawable/icon_mem"
+        android:title="Memory" />
+
+    <item
+        android:id="@+id/navigation_bat"
+        android:icon="@drawable/icon_bat"
+        android:title="Battery" />
+
+    <item
+        android:id="@+id/navigation_wifi"
+        android:icon="@drawable/icon_wifi"
+        android:title="Wifi" />
+
+</menu>
