@@ -6,7 +6,6 @@
     <style name="Theme.SystemMonitor" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <!--
           Primary brand color. Used for the ActionBar/Toolbar.
-          You can define this color in res/values/colors.xml
         -->
         <item name="colorPrimary">@color/purple_500</item>
         <item name="colorPrimaryVariant">@color/purple_700</item>
@@ -19,6 +18,12 @@
 
         <!-- Status bar color. -->
         <item name="android:statusBarColor" tools:targetApi="l">?attr/colorPrimaryVariant</item>
+
+        <!-- THIS IS THE FIX: Force light-colored status bar icons -->
+        <!-- It tells the system the status bar background is NOT light, so icons must be light. -->
+        <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
+
+        <item name="android:windowFullscreen">false</item>
     </style>
 
     <!--
