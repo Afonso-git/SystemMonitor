@@ -1,6 +1,7 @@
 #System Monitor 
 
 #Description
+
 Android App for system monitoring and diagnosis, developed with the goal of exploring and show the internal workings of android at the level of processes, hardware resources and system APIs
 This project works as a techical dashboard that combines real-time performance monitoring with static device and system info.
 This project focus is learning, performance and technical clarity.
