@@ -1,76 +1,72 @@
 package com.example.systemmonitor
 
-import android.content.Context
-import android.net.wifi.WifiManager
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import com.example.systemmonitor.data.NetworkFormat
+import com.example.systemmonitor.data.NetworkFormat.ConnectionType
+import com.example.systemmonitor.data.NetworkReader
+import com.example.systemmonitor.data.NetworkSnapshot
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 
 class WifiFragment : Fragment() {
 
-    private lateinit var wifiSsidText: TextView
-    private lateinit var wifiSpeedText: TextView
-    private lateinit var wifiManager: WifiManager
-    private val handler = Handler(Looper.getMainLooper())
-    private lateinit var wifiIpAddressText: TextView
+    private lateinit var connectionText: TextView
+    private lateinit var speedText: TextView
+    private lateinit var ipAddressText: TextView
+    private lateinit var networkReader: NetworkReader
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
-        val view = inflater.inflate(R.layout.fragment_wifi, container, false)
-        wifiIpAddressText = view.findViewById(R.id.wifiIpAddressText)
-        wifiSsidText = view.findViewById(R.id.wifiSsidText)
-        wifiSpeedText = view.findViewById(R.id.wifiSpeedText)
-        wifiManager =
-            requireActivity().applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
-        return view
-    }
+    ): View = inflater.inflate(R.layout.fragment_wifi, container, false)
 
-    private val updateRunnable = object : Runnable {
-        override fun run() {
-            updateWifiInfo()
-            handler.postDelayed(this, 2000) // Update every 2 seconds
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        connectionText = view.findViewById(R.id.wifiSsidText)
+        speedText = view.findViewById(R.id.wifiSpeedText)
+        ipAddressText = view.findViewById(R.id.wifiIpAddressText)
+        networkReader = NetworkReader(requireContext())
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                while (isActive) {
+                    render(networkReader.read())
+                    delay(2000)
+                }
+            }
         }
     }
 
-    override fun onResume() {
-        super.onResume()
-        handler.post(updateRunnable)
-    }
-
-    override fun onPause() {
-        super.onPause()
-        handler.removeCallbacks(updateRunnable)
-    }
-
-    private fun updateWifiInfo() {
-        val info = wifiManager.connectionInfo
-        val ssid = if (info.ssid.startsWith("<")) "Not Connected" else info.ssid.replace("\"", "")
-        val speed = info.linkSpeed // Mbps
-
-
-        val ipAddressInt = info.ipAddress
-
-        val ipAddress = if (ipAddressInt == 0) {
-            "N/A"
-        } else {
-            String.format(
-                "%d.%d.%d.%d",
-                (ipAddressInt and 0xff),
-                (ipAddressInt shr 8 and 0xff),
-                (ipAddressInt shr 16 and 0xff),
-                (ipAddressInt shr 24 and 0xff)
-            )
+    private fun render(snapshot: NetworkSnapshot) {
+        val typeName = when (snapshot.type) {
+            ConnectionType.WIFI -> "Wi-Fi"
+            ConnectionType.CELLULAR -> "Mobile data"
+            ConnectionType.ETHERNET -> "Ethernet"
+            ConnectionType.VPN -> "VPN"
+            ConnectionType.OTHER -> "Other"
+            ConnectionType.NONE -> "Not connected"
         }
+        val internet = if (snapshot.type != ConnectionType.NONE && !snapshot.hasInternet) " (no internet)" else ""
+        val name = when {
+            snapshot.type != ConnectionType.WIFI -> ""
+            snapshot.ssid != null -> "\nNetwork: ${snapshot.ssid}"
+            else -> "\nNetwork name hidden by Android (needs location permission)"
+        }
+        connectionText.text = "Connection: $typeName$internet$name"
 
-        wifiSsidText.text = "Network state: $ssid"
-        wifiSpeedText.text = "Connection Speed: $speed Mbps"
-        wifiIpAddressText.text = "IP: $ipAddress"
+        val linkSpeed = snapshot.wifiLinkSpeedMbps?.let(NetworkFormat::formatSpeed)
+        val estimate = snapshot.downstreamKbps?.let { "~${it / 1000} Mbps download (estimate)" }
+        speedText.text = "Speed: ${linkSpeed ?: estimate ?: "N/A"}"
+
+        ipAddressText.text = "IP: ${snapshot.ipv4 ?: "N/A"}"
     }
 }

@@ -1,16 +1,29 @@
 package com.example.systemmonitor
 
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.BatteryManager
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
+import android.os.Process
+import android.os.SystemClock
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.fragment.app.Fragment
-import java.io.File
-import java.io.InputStream
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import com.example.systemmonitor.data.CpuReader
+import com.example.systemmonitor.data.DeviceInfo
+import com.example.systemmonitor.data.ThermalReader
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.util.Locale
 
 class CpuFragment : Fragment() {
 
@@ -19,119 +32,87 @@ class CpuFragment : Fragment() {
     private lateinit var cpuUsageProgressBar: ProgressBar
     private lateinit var cpuUsageTextView: TextView
     private lateinit var cpuTempTextView: TextView
+    private lateinit var cpuFreqTextView: TextView
 
-    private val handler = Handler(Looper.getMainLooper())
-    private var lastCpuTotal: Long = 0
-    private var lastCpuIdle: Long = 0
+    private val cpuReader = CpuReader()
+    private val thermalReader = ThermalReader()
+    private val coreCount = Runtime.getRuntime().availableProcessors()
 
+    private data class Sample(
+        val frequenciesMhz: List<Int?>,
+        val maxFrequenciesMhz: List<Int?>,
+        val cpuTempCelsius: Float?,
+    )
 
     override fun onCreateView(
-
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
-        val view = inflater.inflate(R.layout.fragment_cpu, container, false)
+    ): View = inflater.inflate(R.layout.fragment_cpu, container, false)
 
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
         cpuModelTextView = view.findViewById(R.id.cpuModel)
         cpuCoresTextView = view.findViewById(R.id.cpuCores)
         cpuUsageProgressBar = view.findViewById(R.id.cpuUsageProgressBar)
         cpuUsageTextView = view.findViewById(R.id.cpuUsageText)
         cpuTempTextView = view.findViewById(R.id.cpuTemp)
+        cpuFreqTextView = view.findViewById(R.id.cpuFreqText)
 
+        cpuModelTextView.text = "Model: ${DeviceInfo.socName()}"
+        cpuCoresTextView.text = "Cores: $coreCount"
 
-        // Set static info once
-        cpuModelTextView.text = "Model: ${getCpuModel()}"
-        cpuCoresTextView.text = "Cores: ${getCpuCores()}"
+        // Runs only while the screen is visible and stops by itself when it is not
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                val maxFrequencies = withContext(Dispatchers.IO) { cpuReader.coreMaxFrequenciesMhz(coreCount) }
+                var lastCpuMs = Process.getElapsedCpuTime()
+                var lastWallMs = SystemClock.elapsedRealtime()
+                while (isActive) {
+                    val sample = withContext(Dispatchers.IO) {
+                        Sample(
+                            frequenciesMhz = cpuReader.coreFrequenciesMhz(coreCount),
+                            maxFrequenciesMhz = maxFrequencies,
+                            cpuTempCelsius = thermalReader.cpuTemperatureCelsius(),
+                        )
+                    }
+                    val cpuMs = Process.getElapsedCpuTime()
+                    val wallMs = SystemClock.elapsedRealtime()
+                    val appPercent = CpuReader.appCpuPercent(cpuMs - lastCpuMs, wallMs - lastWallMs, coreCount)
+                    lastCpuMs = cpuMs
+                    lastWallMs = wallMs
 
-        return view
-    }
-
-
-    private val updateRunnable = object : Runnable {
-        override fun run() {
-            updateCpuUsage()
-            handler.postDelayed(this, 1000) // Update every second
-        }
-    }
-
-    override fun onResume() {
-        super.onResume()
-
-        handler.post(updateRunnable)
-
-    }
-
-    override fun onPause() {
-        super.onPause()
-        handler.removeCallbacks(updateRunnable)
-    }
-
-    private fun getCpuModel(): String {
-        return try {
-            val inputStream: InputStream = File("/proc/cpuinfo").inputStream()
-            val line = inputStream.bufferedReader().use { it.readLines() }
-                .find { it.contains("Hardware") }
-            line?.substringAfter(":")?.trim() ?: "N/A"
-        } catch (e: Exception) {
-            "N/A"
-        }
-    }
-
-    private fun getCpuCores(): Int {
-        return Runtime.getRuntime().availableProcessors()
-    }
-
-
-    private fun updateCpuUsage() {
-        try {
-            val cpuStat = File("/proc/stat").readText().split("\n")[0]
-            val fields = cpuStat.split(" ").filter { it.isNotBlank() }
-
-            // user, nice, system, idle, iowait, irq, softirq
-            val currentTotal = fields[1].toLong() + fields[2].toLong() + fields[3].toLong() +
-                    fields[4].toLong() + fields[5].toLong() + fields[6].toLong() + fields[7].toLong()
-            val currentIdle = fields[4].toLong()
-
-            val totalDiff = currentTotal - lastCpuTotal
-            val idleDiff = currentIdle - lastCpuIdle
-
-            val cpuUsage = if (totalDiff > 0) {
-                100 * (totalDiff - idleDiff) / totalDiff
-            } else {
-                0
+                    render(sample, appPercent)
+                    delay(1000)
+                }
             }
-
-            cpuUsageProgressBar.progress = cpuUsage.toInt()
-            cpuUsageTextView.text = "Usage: $cpuUsage%"
-
-            lastCpuTotal = currentTotal
-            lastCpuIdle = currentIdle
-
-            updateCpuTemperature()
-
-        } catch (e: Exception) {
-            // Handle error, maybe show N/A
         }
     }
 
-    private fun getCpuTemperature(): String {
-        try {
-            // A common path for CPU temperature. May not work on all devices.
-            val tempFile = File("/sys/class/thermal/thermal_zone0/temp")
-            val tempString = tempFile.readText()
-            // The temperature is often in millidegrees Celsius, so divide by 1000.
-            val tempCelsius = tempString.trim().toFloat() / 1000.0f
-            return String.format("%.1f°C", tempCelsius)
-        } catch (e: Exception) {
-            // If the file doesn't exist or can't be read, return N/A
-            e.printStackTrace()
-            return "N/A"
+    private fun render(sample: Sample, appPercent: Int) {
+        cpuUsageProgressBar.progress = appPercent
+        cpuUsageTextView.text = "This app's CPU use: $appPercent%"
+
+        cpuTempTextView.text = when (val temp = sample.cpuTempCelsius) {
+            null -> batteryTemperature()?.let { "Temp: %.1f°C (battery sensor)".format(Locale.ROOT, it) }
+                ?: "Temp: not available on this device"
+            else -> "Temp: %.1f°C".format(Locale.ROOT, temp)
         }
+
+        cpuFreqTextView.text = sample.frequenciesMhz.mapIndexed { core, mhz ->
+            val max = sample.maxFrequenciesMhz.getOrNull(core)
+            when {
+                mhz == null -> "Core $core: offline"
+                max != null -> "Core $core: $mhz / $max MHz"
+                else -> "Core $core: $mhz MHz"
+            }
+        }.joinToString("\n")
     }
 
-    // --- ADD THIS HELPER METHOD ---
-    private fun updateCpuTemperature() {
-        cpuTempTextView.text = "Temp: ${getCpuTemperature()}"
+    /** Battery temperature from the sticky ACTION_BATTERY_CHANGED broadcast, in °C. */
+    private fun batteryTemperature(): Float? {
+        val intent: Intent = requireContext().registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            ?: return null
+        val tenths = intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)
+        return if (tenths == Int.MIN_VALUE) null else tenths / 10f
     }
-
 }

@@ -23,7 +23,7 @@
         android:id="@+id/cpuModel"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="228dp"
+        android:layout_marginTop="48dp"
         android:gravity="center"
         android:text="Model: Loading..."
         android:textSize="18sp"
@@ -66,12 +66,12 @@
         android:layout_width="0dp"
         android:layout_height="24dp"
         android:layout_marginStart="32dp"
-        android:layout_marginTop="60dp"
+        android:layout_marginTop="32dp"
         android:layout_marginEnd="32dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/cpuCores"
+        app:layout_constraintTop_toBottomOf="@+id/cpuTemp"
         tools:progress="50" />
 
     <TextView
@@ -83,7 +83,21 @@
         app:layout_constraintEnd_toEndOf="@+id/cpuUsageProgressBar"
         app:layout_constraintStart_toStartOf="@+id/cpuUsageProgressBar"
         app:layout_constraintTop_toBottomOf="@+id/cpuUsageProgressBar"
-        tools:text="Usage: 50%" />
+        tools:text="This app's CPU use: 3%" />
+
+    <!-- Current frequency of each core -->
+    <TextView
+        android:id="@+id/cpuFreqText"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:gravity="center"
+        android:lineSpacingExtra="4dp"
+        android:textSize="16sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/cpuUsageText"
+        tools:text="Core 0: 1804 / 2016 MHz" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
 
