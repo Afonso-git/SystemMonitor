@@ -47,26 +47,31 @@ class WifiFragment : Fragment() {
     }
 
     private fun render(snapshot: NetworkSnapshot) {
-        val typeName = when (snapshot.type) {
-            ConnectionType.WIFI -> "Wi-Fi"
-            ConnectionType.CELLULAR -> "Mobile data"
-            ConnectionType.ETHERNET -> "Ethernet"
-            ConnectionType.VPN -> "VPN"
-            ConnectionType.OTHER -> "Other"
-            ConnectionType.NONE -> "Not connected"
+        val typeName = getString(
+            when (snapshot.type) {
+                ConnectionType.WIFI -> R.string.net_type_wifi
+                ConnectionType.CELLULAR -> R.string.net_type_cellular
+                ConnectionType.ETHERNET -> R.string.net_type_ethernet
+                ConnectionType.VPN -> R.string.net_type_vpn
+                ConnectionType.OTHER -> R.string.net_type_other
+                ConnectionType.NONE -> R.string.net_type_none
+            }
+        )
+        val connection = if (snapshot.type != ConnectionType.NONE && !snapshot.hasInternet) {
+            getString(R.string.net_no_internet, typeName)
+        } else {
+            typeName
         }
-        val internet = if (snapshot.type != ConnectionType.NONE && !snapshot.hasInternet) " (no internet)" else ""
-        val name = when {
-            snapshot.type != ConnectionType.WIFI -> ""
-            snapshot.ssid != null -> "\nNetwork: ${snapshot.ssid}"
-            else -> "\nNetwork name hidden by Android (needs location permission)"
+        val lines = mutableListOf(getString(R.string.net_connection, connection))
+        if (snapshot.type == ConnectionType.WIFI) {
+            lines += snapshot.ssid?.let { getString(R.string.net_ssid, it) } ?: getString(R.string.net_ssid_hidden)
         }
-        connectionText.text = "Connection: $typeName$internet$name"
+        connectionText.text = lines.joinToString("\n")
 
         val linkSpeed = snapshot.wifiLinkSpeedMbps?.let(NetworkFormat::formatSpeed)
-        val estimate = snapshot.downstreamKbps?.let { "~${it / 1000} Mbps download (estimate)" }
-        speedText.text = "Speed: ${linkSpeed ?: estimate ?: "N/A"}"
+        val estimate = snapshot.downstreamKbps?.let { getString(R.string.net_speed_estimate, it / 1000) }
+        speedText.text = getString(R.string.net_speed, linkSpeed ?: estimate ?: getString(R.string.not_available))
 
-        ipAddressText.text = "IP: ${snapshot.ipv4 ?: "N/A"}"
+        ipAddressText.text = getString(R.string.net_ip, snapshot.ipv4 ?: getString(R.string.not_available))
     }
 }

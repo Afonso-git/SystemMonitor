@@ -1,94 +1,57 @@
-#System Monitor 
+# System Monitor
 
-#Description
+Android app that shows what is happening inside the phone: CPU, memory, battery, network and device details, updated live.
+Built to learn how Android exposes system data and what it hides from apps since Android 8.
 
-Android App for system monitoring and diagnosis, developed with the goal of exploring and show the internal workings of android at the level of processes, hardware resources and system APIs
-This project works as a techical dashboard that combines real-time performance monitoring with static device and system info.
-This project focus is learning, performance and technical clarity.
+[![CI](https://github.com/Afonso-git/SystemMonitor/actions/workflows/ci.yml/badge.svg)](https://github.com/Afonso-git/SystemMonitor/actions/workflows/ci.yml)
 
-#System Monitoring (Real-Time)
+**Download:** the latest APK is on the [Releases page](https://github.com/Afonso-git/SystemMonitor/releases). It is a debug-signed build, so Android asks to allow installs from unknown sources.
 
-CPU usage (global and per-core when available)
+## Screenshots
 
-Application process information (PID)
+| CPU | Memory | Battery | Network | Device |
+|---|---|---|---|---|
+| ![CPU](docs/screenshots/cpu.png) | ![Memory](docs/screenshots/memory.png) | ![Battery](docs/screenshots/battery.png) | ![Network](docs/screenshots/network.png) | ![Device](docs/screenshots/device.png) |
 
-Memory usage (native heap / RAM)
+Taken on an Android 14 emulator by the [Screenshots workflow](.github/workflows/screenshots.yml).
 
-Battery status (percentage, charging state)
+## What each screen shows
 
-Periodic data updates without blocking the UI thread
+| Screen | Data | Source |
+|---|---|---|
+| CPU | Processor name, cores, current and maximum frequency per core, this app's CPU use, temperature | `Build.SOC_MODEL`, `/sys/devices/system/cpu/cpuN/cpufreq`, `Process.getElapsedCpuTime()`, `/sys/class/thermal` |
+| Memory | RAM used and total, low-memory flag and threshold | `ActivityManager.MemoryInfo` |
+| Battery | Level, health, temperature, charging state | `ACTION_BATTERY_CHANGED` broadcast |
+| Network | Connection type (Wi-Fi, mobile data, Ethernet, VPN), internet access, network name, speed, IPv4 | `ConnectivityManager`, `NetworkCapabilities`, `LinkProperties`, `WifiManager` |
+| Device | Manufacturer, model, Android version and API level, ABIs, kernel, uptime, this app's PID and thread count | `Build`, `SystemClock`, `/proc/self/status` |
 
+The app is in English and Portuguese (follows the phone language), and remembers the light or dark theme.
 
-#Visualization
+## Android limits it works around
 
-Progress bars for CPU, memory, and battery usage
+- **Total CPU usage is blocked.** Since Android 8, apps cannot read `/proc/stat`, so no app can show the whole system's CPU %. The app shows its own CPU use and the live frequency of each core instead.
+- **Temperature sensors are often locked.** It looks for a readable CPU or SoC thermal zone and falls back to the battery sensor, saying which one it used.
+- **The Wi-Fi name needs location permission.** Without it Android returns `<unknown ssid>`; the app says the name is hidden instead of claiming it is not connected.
 
-Clean and readable interface for fast interpretation
+## How it is built
 
-Fully functional Dark Theme (text, background, and accent colours)
+- Kotlin, XML layouts, Navigation component with a bottom bar (5 screens).
+- Fragments read data with coroutines (`repeatOnLifecycle`), so updates stop when the screen is not visible and file reads run off the UI thread.
+- Readers live in `app/src/main/java/.../data/` (`CpuReader`, `ThermalReader`, `NetworkReader`, `DeviceInfo`, `SystemFormat`), apart from the UI.
+- Unit tests for the parsers and formatters with fake `/sys` and `/proc` files (`app/src/test`).
+- GitHub Actions: build, Android lint and tests on every push ([ci.yml](.github/workflows/ci.yml)); screenshots on an emulator ([screenshots.yml](.github/workflows/screenshots.yml)); APK attached to a release when a `v*` tag is pushed ([release.yml](.github/workflows/release.yml)).
 
+## Run it
 
-# Network Information
+Requirements: Android Studio (or JDK 17 + Android SDK). Min Android 7.0 (API 24), target API 36.
 
-Active connection type (Wi-Fi / mobile data)
+```bash
+./gradlew assembleDebug        # APK in app/build/outputs/apk/debug/
+./gradlew testDebugUnitTest    # unit tests
+./gradlew lintDebug            # Android lint
+```
 
-Network connectivity status
+## Ideas for later
 
-Structure prepared for extension with latency and network diagnostics
-
-
-# Device Information
-
-Device model and manufacturer
-
-Android version and API level
-
-CPU architecture
-
-Basic hardware and system details
-
-
-#Technical Goals
-
-Explore Android system APIs (ActivityManager, BatteryManager, ConnectivityManager)
-
-Work with low-level system data (/proc, process and resource information)
-
-Implement background updates with proper separation between logic and UI
-
-Develop a modular and extensible application
-
-Demonstrate understanding of Android as a Linux-based operating system
-
-
-#Technologies Used
-
-Java / Kotlin
-
-Android SDK
-
-Android Studio
-
-Gradle
-
-XML-based UI layouts
-
-Threads / Handlers for periodic updates
-
-Project Status
-
-
-#Actively under development.
-Planned future features include:
-
-Detailed per-core CPU monitoring
-
-Advanced network information (latency, IP, DNS)
-
-Usage history (time-based graphs)
-
-Clearer modular separation (CPU, Memory, Network, Processes)
-
-Final Notes
-
-This project is not intended to replace existing system tools, but to demonstrate technical knowledge, curiosity, and system-level Android development skills.
+- Graph of the last minute of CPU frequency and memory.
+- ViewModel per screen and ViewBinding.

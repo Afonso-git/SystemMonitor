@@ -4,21 +4,26 @@
     <item
         android:id="@+id/navigation_cpu"
         android:icon="@drawable/icon_cpu"
-        android:title="CPU" />
+        android:title="@string/nav_cpu" />
 
     <item
         android:id="@+id/navigation_mem"
         android:icon="@drawable/icon_mem"
-        android:title="Memory" />
+        android:title="@string/nav_memory" />
 
     <item
         android:id="@+id/navigation_bat"
         android:icon="@drawable/icon_bat"
-        android:title="Battery" />
+        android:title="@string/nav_battery" />
 
     <item
         android:id="@+id/navigation_wifi"
         android:icon="@drawable/icon_wifi"
-        android:title="Wifi" />
+        android:title="@string/nav_network" />
+
+    <item
+        android:id="@+id/navigation_device"
+        android:icon="@drawable/icon_device"
+        android:title="@string/nav_device" />
 
 </menu>

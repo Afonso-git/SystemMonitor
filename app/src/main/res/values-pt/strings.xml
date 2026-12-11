@@ -1,0 +1,70 @@
+<resources>
+    <string name="nav_memory">Memória</string>
+    <string name="nav_battery">Bateria</string>
+    <string name="nav_network">Rede</string>
+    <string name="nav_device">Dispositivo</string>
+    <string name="action_change_theme">Mudar tema</string>
+
+    <string name="not_available">N/D</string>
+    <string name="yes">Sim</string>
+    <string name="no">Não</string>
+    <string name="loading">A carregar…</string>
+
+    <string name="cpu_title">Informação do CPU</string>
+    <string name="cpu_model">Modelo: %1$s</string>
+    <string name="cpu_cores">Núcleos: %1$d</string>
+    <string name="cpu_app_usage">Uso de CPU desta app: %1$d%%</string>
+    <string name="cpu_temp">Temperatura: %1$.1f °C</string>
+    <string name="cpu_temp_battery">Temperatura: %1$.1f °C (sensor da bateria)</string>
+    <string name="cpu_temp_unavailable">Temperatura: indisponível neste dispositivo</string>
+    <string name="cpu_core_offline">Núcleo %1$d: desligado</string>
+    <string name="cpu_core_freq_max">Núcleo %1$d: %2$d / %3$d MHz</string>
+    <string name="cpu_core_freq">Núcleo %1$d: %2$d MHz</string>
+
+    <string name="mem_title">Informação da Memória</string>
+    <string name="mem_usage_label">Uso de memória</string>
+    <string name="mem_usage">%1$.2f GB / %2$.2f GB</string>
+    <string name="mem_low">Memória baixa: %1$s</string>
+    <string name="mem_threshold">Limite de memória baixa: %1$d MB</string>
+
+    <string name="bat_title">Estado da Bateria</string>
+    <string name="bat_level">%1$d%%</string>
+    <string name="bat_temp">Temperatura: %1$.1f °C</string>
+    <string name="bat_health">Saúde: %1$s</string>
+    <string name="bat_status">Estado: %1$s</string>
+    <string name="bat_health_good">Boa</string>
+    <string name="bat_health_overheat">Sobreaquecida</string>
+    <string name="bat_health_dead">Avariada</string>
+    <string name="bat_health_over_voltage">Sobretensão</string>
+    <string name="bat_health_failure">Falha</string>
+    <string name="bat_health_cold">Fria</string>
+    <string name="bat_status_charging">A carregar</string>
+    <string name="bat_status_discharging">A descarregar</string>
+    <string name="bat_status_full">Carregada</string>
+    <string name="bat_status_not_charging">Não está a carregar</string>
+    <string name="unknown">Desconhecido</string>
+
+    <string name="net_title">Informação da Rede</string>
+    <string name="net_type_cellular">Dados móveis</string>
+    <string name="net_type_other">Outra</string>
+    <string name="net_type_none">Sem ligação</string>
+    <string name="net_connection">Ligação: %1$s</string>
+    <string name="net_no_internet">%1$s (sem internet)</string>
+    <string name="net_ssid">Rede: %1$s</string>
+    <string name="net_ssid_hidden">Nome da rede escondido pelo Android (precisa da permissão de localização)</string>
+    <string name="net_speed">Velocidade: %1$s</string>
+    <string name="net_speed_estimate">~%1$d Mbps de download (estimativa)</string>
+    <string name="net_ip">IP: %1$s</string>
+
+    <string name="device_title">Informação do Dispositivo</string>
+    <string name="device_manufacturer">Fabricante</string>
+    <string name="device_model">Modelo</string>
+    <string name="device_android">Android</string>
+    <string name="device_android_value">%1$s (API %2$d)</string>
+    <string name="device_soc">Processador</string>
+    <string name="device_abis">ABIs suportadas</string>
+    <string name="device_kernel">Kernel</string>
+    <string name="device_uptime">Tempo ligado</string>
+    <string name="device_app_pid">PID desta app</string>
+    <string name="device_app_threads">Threads desta app</string>
+</resources>

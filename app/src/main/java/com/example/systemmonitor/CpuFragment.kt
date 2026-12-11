@@ -23,7 +23,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.Locale
 
 class CpuFragment : Fragment() {
 
@@ -58,8 +57,8 @@ class CpuFragment : Fragment() {
         cpuTempTextView = view.findViewById(R.id.cpuTemp)
         cpuFreqTextView = view.findViewById(R.id.cpuFreqText)
 
-        cpuModelTextView.text = "Model: ${DeviceInfo.socName()}"
-        cpuCoresTextView.text = "Cores: $coreCount"
+        cpuModelTextView.text = getString(R.string.cpu_model, DeviceInfo.socName())
+        cpuCoresTextView.text = getString(R.string.cpu_cores, coreCount)
 
         // Runs only while the screen is visible and stops by itself when it is not
         viewLifecycleOwner.lifecycleScope.launch {
@@ -90,20 +89,20 @@ class CpuFragment : Fragment() {
 
     private fun render(sample: Sample, appPercent: Int) {
         cpuUsageProgressBar.progress = appPercent
-        cpuUsageTextView.text = "This app's CPU use: $appPercent%"
+        cpuUsageTextView.text = getString(R.string.cpu_app_usage, appPercent)
 
         cpuTempTextView.text = when (val temp = sample.cpuTempCelsius) {
-            null -> batteryTemperature()?.let { "Temp: %.1f°C (battery sensor)".format(Locale.ROOT, it) }
-                ?: "Temp: not available on this device"
-            else -> "Temp: %.1f°C".format(Locale.ROOT, temp)
+            null -> batteryTemperature()?.let { getString(R.string.cpu_temp_battery, it) }
+                ?: getString(R.string.cpu_temp_unavailable)
+            else -> getString(R.string.cpu_temp, temp)
         }
 
         cpuFreqTextView.text = sample.frequenciesMhz.mapIndexed { core, mhz ->
             val max = sample.maxFrequenciesMhz.getOrNull(core)
             when {
-                mhz == null -> "Core $core: offline"
-                max != null -> "Core $core: $mhz / $max MHz"
-                else -> "Core $core: $mhz MHz"
+                mhz == null -> getString(R.string.cpu_core_offline, core)
+                max != null -> getString(R.string.cpu_core_freq_max, core, mhz, max)
+                else -> getString(R.string.cpu_core_freq, core, mhz)
             }
         }.joinToString("\n")
     }
