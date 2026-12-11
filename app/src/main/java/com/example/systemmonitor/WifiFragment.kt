@@ -30,7 +30,6 @@ class WifiFragment : Fragment() {
         wifiManager =
             requireActivity().applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
         return view
-        wifiIpAddressText = view.findViewById(R.id.wifiIpAddressText)
     }
 
     private val updateRunnable = object : Runnable {
