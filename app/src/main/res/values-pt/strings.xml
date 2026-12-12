@@ -17,7 +17,7 @@
     <string name="cpu_temp">Temperatura: %1$.1f °C</string>
     <string name="cpu_temp_battery">Temperatura: %1$.1f °C (sensor da bateria)</string>
     <string name="cpu_temp_unavailable">Temperatura: indisponível neste dispositivo</string>
-    <string name="cpu_core_offline">Núcleo %1$d: desligado</string>
+    <string name="cpu_core_unavailable">Núcleo %1$d: frequência indisponível</string>
     <string name="cpu_core_freq_max">Núcleo %1$d: %2$d / %3$d MHz</string>
     <string name="cpu_core_freq">Núcleo %1$d: %2$d MHz</string>
 

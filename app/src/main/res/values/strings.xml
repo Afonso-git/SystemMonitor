@@ -23,7 +23,7 @@
     <string name="cpu_temp">Temperature: %1$.1f °C</string>
     <string name="cpu_temp_battery">Temperature: %1$.1f °C (battery sensor)</string>
     <string name="cpu_temp_unavailable">Temperature: not available on this device</string>
-    <string name="cpu_core_offline">Core %1$d: offline</string>
+    <string name="cpu_core_unavailable">Core %1$d: frequency not available</string>
     <string name="cpu_core_freq_max">Core %1$d: %2$d / %3$d MHz</string>
     <string name="cpu_core_freq">Core %1$d: %2$d MHz</string>
 

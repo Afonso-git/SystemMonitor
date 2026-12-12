@@ -100,7 +100,7 @@ class CpuFragment : Fragment() {
         cpuFreqTextView.text = sample.frequenciesMhz.mapIndexed { core, mhz ->
             val max = sample.maxFrequenciesMhz.getOrNull(core)
             when {
-                mhz == null -> getString(R.string.cpu_core_offline, core)
+                mhz == null -> getString(R.string.cpu_core_unavailable, core)
                 max != null -> getString(R.string.cpu_core_freq_max, core, mhz, max)
                 else -> getString(R.string.cpu_core_freq, core, mhz)
             }

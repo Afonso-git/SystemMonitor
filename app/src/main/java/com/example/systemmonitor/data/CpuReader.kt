@@ -13,7 +13,7 @@ class CpuReader(
     private val cpuDir: File = File("/sys/devices/system/cpu"),
 ) {
 
-    /** Current frequency of each core in MHz, or null for a core that is offline or unreadable. */
+    /** Current frequency of each core in MHz, or null when it cannot be read (core offline, no cpufreq, or 0). */
     fun coreFrequenciesMhz(coreCount: Int): List<Int?> =
         (0 until coreCount).map { core ->
             readKhz(File(cpuDir, "cpu$core/cpufreq/scaling_cur_freq"))?.let { it / 1000 }
@@ -25,9 +25,10 @@ class CpuReader(
             readKhz(File(cpuDir, "cpu$core/cpufreq/cpuinfo_max_freq"))?.let { it / 1000 }
         }
 
+    /** Frequency in kHz; null when unreadable or 0 (emulators and some kernels report 0). */
     private fun readKhz(file: File): Int? =
         try {
-            file.readText().trim().toIntOrNull()
+            file.readText().trim().toIntOrNull()?.takeIf { it > 0 }
         } catch (e: Exception) {
             null
         }
