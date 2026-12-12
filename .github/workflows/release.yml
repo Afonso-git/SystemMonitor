@@ -1,12 +1,23 @@
 name: Release
 
-# Pushing a tag such as v1.1 builds the APK and attaches it to a GitHub release.
+# Builds the APK and attaches it to a GitHub release. Two ways to start it:
+# - push a tag such as v1.1
+# - Actions > Release > Run workflow, typing the version (the tag is created on the chosen branch)
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version tag to create, e.g. v1.0"
+        required: true
+        default: "v1.0"
 
 permissions:
   contents: write
+
+env:
+  VERSION: ${{ github.event.inputs.version || github.ref_name }}
 
 jobs:
   release:
@@ -21,8 +32,11 @@ jobs:
       - name: Build and test
         run: ./gradlew assembleDebug testDebugUnitTest
       - name: Rename APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk "SystemMonitor-${GITHUB_REF_NAME}.apk"
+        run: cp app/build/outputs/apk/debug/app-debug.apk "SystemMonitor-${VERSION}.apk"
       - uses: softprops/action-gh-release@v2
         with:
-          files: SystemMonitor-${{ github.ref_name }}.apk
+          tag_name: ${{ env.VERSION }}
+          target_commitish: ${{ github.sha }}
+          name: SystemMonitor ${{ env.VERSION }}
+          files: SystemMonitor-${{ env.VERSION }}.apk
           generate_release_notes: true
