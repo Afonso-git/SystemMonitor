@@ -1,3 +1,83 @@
 <resources>
-    <string name="app_name">SystemMonitor</string>
+    <string name="app_name" translatable="false">SystemMonitor</string>
+
+    <!-- Navigation -->
+    <string name="nav_cpu" translatable="false">CPU</string>
+    <string name="nav_memory">Memory</string>
+    <string name="nav_battery">Battery</string>
+    <string name="nav_network">Network</string>
+    <string name="nav_device">Device</string>
+    <string name="action_change_theme">Change theme</string>
+
+    <!-- Shared -->
+    <string name="not_available">N/A</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="loading">Loading…</string>
+
+    <!-- CPU -->
+    <string name="cpu_title">CPU Information</string>
+    <string name="cpu_model">Model: %1$s</string>
+    <string name="cpu_cores">Cores: %1$d</string>
+    <string name="cpu_app_usage">This app\'s CPU use: %1$d%%</string>
+    <string name="cpu_temp">Temperature: %1$.1f °C</string>
+    <string name="cpu_temp_battery">Temperature: %1$.1f °C (battery sensor)</string>
+    <string name="cpu_temp_unavailable">Temperature: not available on this device</string>
+    <string name="cpu_core_unavailable">Core %1$d: frequency not available</string>
+    <string name="cpu_core_freq_max">Core %1$d: %2$d / %3$d MHz</string>
+    <string name="cpu_core_freq">Core %1$d: %2$d MHz</string>
+
+    <!-- Memory -->
+    <string name="mem_title">Memory Information</string>
+    <string name="mem_usage_label">Memory usage</string>
+    <string name="mem_usage">%1$.2f GB / %2$.2f GB</string>
+    <string name="mem_low">Low memory: %1$s</string>
+    <string name="mem_threshold">Low memory threshold: %1$d MB</string>
+
+    <!-- Battery -->
+    <string name="bat_title">Battery Status</string>
+    <string name="bat_level">%1$d%%</string>
+    <string name="bat_temp">Temperature: %1$.1f °C</string>
+    <string name="bat_health">Health: %1$s</string>
+    <string name="bat_status">Status: %1$s</string>
+    <string name="bat_health_good">Good</string>
+    <string name="bat_health_overheat">Overheat</string>
+    <string name="bat_health_dead">Dead</string>
+    <string name="bat_health_over_voltage">Over voltage</string>
+    <string name="bat_health_failure">Failure</string>
+    <string name="bat_health_cold">Cold</string>
+    <string name="bat_status_charging">Charging</string>
+    <string name="bat_status_discharging">Discharging</string>
+    <string name="bat_status_full">Full</string>
+    <string name="bat_status_not_charging">Not charging</string>
+    <string name="unknown">Unknown</string>
+
+    <!-- Network -->
+    <string name="net_title">Network Information</string>
+    <string name="net_type_wifi" translatable="false">Wi-Fi</string>
+    <string name="net_type_cellular">Mobile data</string>
+    <string name="net_type_ethernet" translatable="false">Ethernet</string>
+    <string name="net_type_vpn" translatable="false">VPN</string>
+    <string name="net_type_other">Other</string>
+    <string name="net_type_none">Not connected</string>
+    <string name="net_connection">Connection: %1$s</string>
+    <string name="net_no_internet">%1$s (no internet)</string>
+    <string name="net_ssid">Network: %1$s</string>
+    <string name="net_ssid_hidden">Network name hidden by Android (needs location permission)</string>
+    <string name="net_speed">Speed: %1$s</string>
+    <string name="net_speed_estimate">~%1$d Mbps download (estimate)</string>
+    <string name="net_ip">IP: %1$s</string>
+
+    <!-- Device -->
+    <string name="device_title">Device Information</string>
+    <string name="device_manufacturer">Manufacturer</string>
+    <string name="device_model">Model</string>
+    <string name="device_android">Android</string>
+    <string name="device_android_value">%1$s (API %2$d)</string>
+    <string name="device_soc">Processor</string>
+    <string name="device_abis">Supported ABIs</string>
+    <string name="device_kernel">Kernel</string>
+    <string name="device_uptime">Uptime</string>
+    <string name="device_app_pid">This app\'s PID</string>
+    <string name="device_app_threads">This app\'s threads</string>
 </resources>

@@ -5,32 +5,34 @@
     android:id="@+id/nav_graph"
     app:startDestination="@id/navigation_cpu">
 
-    <!-- CPU Fragment Destination -->
     <fragment
         android:id="@+id/navigation_cpu"
         android:name="com.example.systemmonitor.CpuFragment"
-        android:label="CPU"
+        android:label="@string/nav_cpu"
         tools:layout="@layout/fragment_cpu" />
 
-    <!-- Memory Fragment Destination -->
     <fragment
         android:id="@+id/navigation_mem"
         android:name="com.example.systemmonitor.MemFragment"
-        android:label="Memory"
+        android:label="@string/nav_memory"
         tools:layout="@layout/fragment_mem" />
 
-    <!-- Battery Fragment Destination -->
     <fragment
         android:id="@+id/navigation_bat"
         android:name="com.example.systemmonitor.BatFragment"
-        android:label="Battery"
+        android:label="@string/nav_battery"
         tools:layout="@layout/fragment_bat" />
 
-    <!-- Wifi Fragment Destination -->
     <fragment
         android:id="@+id/navigation_wifi"
         android:name="com.example.systemmonitor.WifiFragment"
-        android:label="Wifi"
+        android:label="@string/nav_network"
         tools:layout="@layout/fragment_wifi" />
+
+    <fragment
+        android:id="@+id/navigation_device"
+        android:name="com.example.systemmonitor.DeviceFragment"
+        android:label="@string/nav_device"
+        tools:layout="@layout/fragment_device" />
 
 </navigation>

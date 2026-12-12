@@ -56,44 +56,37 @@ class BatFragment : Fragment() {
     }
 
     private fun updateBatteryInfo(intent: Intent) {
-        // Level
         val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
         val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
-        val batteryPct = if (level != -1 && scale != -1) (level * 100 / scale.toFloat()).toInt() else 0
+        val batteryPct = if (level >= 0 && scale > 0) level * 100 / scale else 0
         batteryProgressBar.progress = batteryPct
-        batteryLevelText.text = "$batteryPct%"
+        batteryLevelText.text = getString(R.string.bat_level, batteryPct)
 
-        // Temperature
         val temp = intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10.0
-        batteryTemperatureText.text = "Temperature: $temp°C"
+        batteryTemperatureText.text = getString(R.string.bat_temp, temp)
 
-        // Health
         val health = intent.getIntExtra(BatteryManager.EXTRA_HEALTH, -1)
-        batteryHealthText.text = "Health: ${getHealthString(health)}"
+        batteryHealthText.text = getString(R.string.bat_health, getString(healthString(health)))
 
-        // Status (Charging/Discharging)
         val status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
-        batteryStatusText.text = "Status: ${getStatusString(status)}"
+        batteryStatusText.text = getString(R.string.bat_status, getString(statusString(status)))
     }
 
-    private fun getHealthString(health: Int): String {
-        return when (health) {
-            BatteryManager.BATTERY_HEALTH_GOOD -> "Good"
-            BatteryManager.BATTERY_HEALTH_OVERHEAT -> "Overheat"
-            BatteryManager.BATTERY_HEALTH_DEAD -> "Dead"
-            BatteryManager.BATTERY_HEALTH_OVER_VOLTAGE -> "Over Voltage"
-            BatteryManager.BATTERY_HEALTH_UNSPECIFIED_FAILURE -> "Failure"
-            else -> "Unknown"
-        }
+    private fun healthString(health: Int): Int = when (health) {
+        BatteryManager.BATTERY_HEALTH_GOOD -> R.string.bat_health_good
+        BatteryManager.BATTERY_HEALTH_OVERHEAT -> R.string.bat_health_overheat
+        BatteryManager.BATTERY_HEALTH_DEAD -> R.string.bat_health_dead
+        BatteryManager.BATTERY_HEALTH_OVER_VOLTAGE -> R.string.bat_health_over_voltage
+        BatteryManager.BATTERY_HEALTH_UNSPECIFIED_FAILURE -> R.string.bat_health_failure
+        BatteryManager.BATTERY_HEALTH_COLD -> R.string.bat_health_cold
+        else -> R.string.unknown
     }
 
-    private fun getStatusString(status: Int): String {
-        return when (status) {
-            BatteryManager.BATTERY_STATUS_CHARGING -> "Charging"
-            BatteryManager.BATTERY_STATUS_DISCHARGING -> "Discharging"
-            BatteryManager.BATTERY_STATUS_FULL -> "Full"
-            BatteryManager.BATTERY_STATUS_NOT_CHARGING -> "Not Charging"
-            else -> "Unknown"
-        }
+    private fun statusString(status: Int): Int = when (status) {
+        BatteryManager.BATTERY_STATUS_CHARGING -> R.string.bat_status_charging
+        BatteryManager.BATTERY_STATUS_DISCHARGING -> R.string.bat_status_discharging
+        BatteryManager.BATTERY_STATUS_FULL -> R.string.bat_status_full
+        BatteryManager.BATTERY_STATUS_NOT_CHARGING -> R.string.bat_status_not_charging
+        else -> R.string.unknown
     }
 }

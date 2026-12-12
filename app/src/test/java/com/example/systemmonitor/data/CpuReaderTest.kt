@@ -37,6 +37,15 @@ class CpuReaderTest {
     }
 
     @Test
+    fun `zero frequency counts as not available`() {
+        writeFreq(0, "scaling_cur_freq", "0")
+        writeFreq(0, "cpuinfo_max_freq", "500")
+        val reader = CpuReader(tmp.root)
+        assertEquals(listOf(null), reader.coreFrequenciesMhz(1))
+        assertEquals(listOf(null), reader.coreMaxFrequenciesMhz(1))
+    }
+
+    @Test
     fun `reads max frequency`() {
         writeFreq(0, "cpuinfo_max_freq", "2016000")
 
