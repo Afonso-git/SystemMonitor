@@ -4,46 +4,33 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
+import androidx.fragment.app.viewModels
 import com.example.systemmonitor.data.NetworkFormat
 import com.example.systemmonitor.data.NetworkFormat.ConnectionType
-import com.example.systemmonitor.data.NetworkReader
 import com.example.systemmonitor.data.NetworkSnapshot
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
+import com.example.systemmonitor.databinding.FragmentWifiBinding
+import com.example.systemmonitor.ui.collectWhileStarted
 
 class WifiFragment : Fragment() {
 
-    private lateinit var connectionText: TextView
-    private lateinit var speedText: TextView
-    private lateinit var ipAddressText: TextView
-    private lateinit var networkReader: NetworkReader
+    private var _binding: FragmentWifiBinding? = null
+    private val binding get() = _binding!!
+    private val viewModel: WifiViewModel by viewModels()
 
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View = inflater.inflate(R.layout.fragment_wifi, container, false)
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+        _binding = FragmentWifiBinding.inflate(inflater, container, false)
+        return binding.root
+    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        connectionText = view.findViewById(R.id.wifiSsidText)
-        speedText = view.findViewById(R.id.wifiSpeedText)
-        ipAddressText = view.findViewById(R.id.wifiIpAddressText)
-        networkReader = NetworkReader(requireContext())
+        collectWhileStarted(viewModel.state) { snapshot -> snapshot?.let(::render) }
+    }
 
-        viewLifecycleOwner.lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                while (isActive) {
-                    render(networkReader.read())
-                    delay(2000)
-                }
-            }
-        }
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 
     private fun render(snapshot: NetworkSnapshot) {
@@ -66,12 +53,12 @@ class WifiFragment : Fragment() {
         if (snapshot.type == ConnectionType.WIFI) {
             lines += snapshot.ssid?.let { getString(R.string.net_ssid, it) } ?: getString(R.string.net_ssid_hidden)
         }
-        connectionText.text = lines.joinToString("\n")
+        binding.wifiSsidText.text = lines.joinToString("\n")
 
         val linkSpeed = snapshot.wifiLinkSpeedMbps?.let(NetworkFormat::formatSpeed)
         val estimate = snapshot.downstreamKbps?.let { getString(R.string.net_speed_estimate, it / 1000) }
-        speedText.text = getString(R.string.net_speed, linkSpeed ?: estimate ?: getString(R.string.not_available))
+        binding.wifiSpeedText.text = getString(R.string.net_speed, linkSpeed ?: estimate ?: getString(R.string.not_available))
 
-        ipAddressText.text = getString(R.string.net_ip, snapshot.ipv4 ?: getString(R.string.not_available))
+        binding.wifiIpAddressText.text = getString(R.string.net_ip, snapshot.ipv4 ?: getString(R.string.not_available))
     }
 }

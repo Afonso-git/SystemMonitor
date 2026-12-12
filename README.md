@@ -19,8 +19,8 @@ Taken on an Android 14 emulator by the [Screenshots workflow](.github/workflows/
 
 | Screen | Data | Source |
 |---|---|---|
-| CPU | Processor name, cores, current and maximum frequency per core, this app's CPU use, temperature | `Build.SOC_MODEL`, `/sys/devices/system/cpu/cpuN/cpufreq`, `Process.getElapsedCpuTime()`, `/sys/class/thermal` |
-| Memory | RAM used and total, low-memory flag and threshold | `ActivityManager.MemoryInfo` |
+| CPU | Processor name, cores, current and maximum frequency per core, this app's CPU use, temperature, graph of the last minute | `Build.SOC_MODEL`, `/sys/devices/system/cpu/cpuN/cpufreq`, `Process.getElapsedCpuTime()`, `/sys/class/thermal` |
+| Memory | RAM used and total, low-memory flag and threshold, graph of the last minute | `ActivityManager.MemoryInfo` |
 | Battery | Level, health, temperature, charging state | `ACTION_BATTERY_CHANGED` broadcast |
 | Network | Connection type (Wi-Fi, mobile data, Ethernet, VPN), internet access, network name, speed, IPv4 | `ConnectivityManager`, `NetworkCapabilities`, `LinkProperties`, `WifiManager` |
 | Device | Manufacturer, model, Android version and API level, ABIs, kernel, uptime, this app's PID and thread count | `Build`, `SystemClock`, `/proc/self/status` |
@@ -36,8 +36,10 @@ The app is in English and Portuguese (follows the phone language), and remembers
 ## How it is built
 
 - Kotlin, XML layouts, Navigation component with a bottom bar (5 screens).
-- Fragments read data with coroutines (`repeatOnLifecycle`), so updates stop when the screen is not visible and file reads run off the UI thread.
-- Readers live in `app/src/main/java/.../data/` (`CpuReader`, `ThermalReader`, `NetworkReader`, `DeviceInfo`, `SystemFormat`), apart from the UI.
+- One ViewModel per screen exposes a `StateFlow`; sampling runs in coroutines off the UI thread, only while the screen is visible (`repeatOnLifecycle` + `WhileSubscribed`), and survives rotation.
+- Fragments only render, using ViewBinding.
+- Readers live in `app/src/main/java/.../data/` (`CpuReader`, `ThermalReader`, `NetworkReader`, `DeviceInfo`, `SystemFormat`, `History`), apart from the UI.
+- The graphs are a small custom `View` drawn on a `Canvas` (`ui/LineGraphView.kt`), no chart library.
 - Unit tests for the parsers and formatters with fake `/sys` and `/proc` files (`app/src/test`).
 - GitHub Actions: build, Android lint and tests on every push ([ci.yml](.github/workflows/ci.yml)); screenshots on an emulator ([screenshots.yml](.github/workflows/screenshots.yml)); APK attached to a release when a `v*` tag is pushed ([release.yml](.github/workflows/release.yml)).
 
@@ -50,8 +52,3 @@ Requirements: Android Studio (or JDK 17 + Android SDK). Min Android 7.0 (API 24)
 ./gradlew testDebugUnitTest    # unit tests
 ./gradlew lintDebug            # Android lint
 ```
-
-## Ideas for later
-
-- Graph of the last minute of CPU frequency and memory.
-- ViewModel per screen and ViewBinding.

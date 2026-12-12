@@ -80,4 +80,7 @@
     <string name="device_uptime">Uptime</string>
     <string name="device_app_pid">This app\'s PID</string>
     <string name="device_app_threads">This app\'s threads</string>
+    <string name="cpu_graph_speed">Last minute: average core speed (% of max)</string>
+    <string name="cpu_graph_app">Last minute: this app\'s CPU use</string>
+    <string name="mem_graph">Last minute: memory used</string>
 </resources>

@@ -15,7 +15,8 @@ adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
 adb shell cmd uimode night no || true
 adb shell am start -W -n "$PKG/.MainActivity"
-sleep 5
+# Let the one-minute graphs collect some points
+sleep 20
 
 # Taps the bottom navigation item whose content-desc is $1
 tap_tab() {
@@ -37,7 +38,7 @@ PY
 shot() { adb exec-out screencap -p > "$OUT/$1.png"; }
 
 shot cpu
-tap_tab "Memory";  shot memory
+tap_tab "Memory";  sleep 16; shot memory
 tap_tab "Battery"; shot battery
 tap_tab "Network"; shot network
 tap_tab "Device";  shot device

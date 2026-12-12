@@ -10,8 +10,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.edit
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
-import com.google.android.material.bottomnavigation.BottomNavigationView
-import androidx.appcompat.widget.Toolbar
+import com.example.systemmonitor.databinding.ActivityMainBinding
 
 class MainActivity : AppCompatActivity() {
 
@@ -24,17 +23,12 @@ class MainActivity : AppCompatActivity() {
         )
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
+        val binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        setSupportActionBar(binding.toolbar)
 
-        val toolbar: Toolbar = findViewById(R.id.toolbar)
-
-        setSupportActionBar(toolbar)
-
-        // --- Setup Navigation ---
         val navHostFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment
-        val navController = navHostFragment.navController
-        val bottomNavView = findViewById<BottomNavigationView>(R.id.bottom_nav_view)
-        bottomNavView.setupWithNavController(navController)
+        binding.bottomNavView.setupWithNavController(navHostFragment.navController)
     }
 
 
