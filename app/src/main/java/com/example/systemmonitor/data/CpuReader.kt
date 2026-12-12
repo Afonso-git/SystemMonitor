@@ -16,19 +16,19 @@ class CpuReader(
     /** Current frequency of each core in MHz, or null when it cannot be read (core offline, no cpufreq, or 0). */
     fun coreFrequenciesMhz(coreCount: Int): List<Int?> =
         (0 until coreCount).map { core ->
-            readKhz(File(cpuDir, "cpu$core/cpufreq/scaling_cur_freq"))?.let { it / 1000 }
+            readMhz(File(cpuDir, "cpu$core/cpufreq/scaling_cur_freq"))
         }
 
     /** Highest frequency each core can reach, in MHz. */
     fun coreMaxFrequenciesMhz(coreCount: Int): List<Int?> =
         (0 until coreCount).map { core ->
-            readKhz(File(cpuDir, "cpu$core/cpufreq/cpuinfo_max_freq"))?.let { it / 1000 }
+            readMhz(File(cpuDir, "cpu$core/cpufreq/cpuinfo_max_freq"))
         }
 
-    /** Frequency in kHz; null when unreadable or 0 (emulators and some kernels report 0). */
-    private fun readKhz(file: File): Int? =
+    /** Reads a kHz value and returns MHz; null when unreadable or below 1 MHz (emulators report tiny or 0 values). */
+    private fun readMhz(file: File): Int? =
         try {
-            file.readText().trim().toIntOrNull()?.takeIf { it > 0 }
+            file.readText().trim().toIntOrNull()?.div(1000)?.takeIf { it > 0 }
         } catch (e: Exception) {
             null
         }
