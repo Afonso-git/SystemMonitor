@@ -67,4 +67,7 @@
     <string name="device_uptime">Tempo ligado</string>
     <string name="device_app_pid">PID desta app</string>
     <string name="device_app_threads">Threads desta app</string>
+    <string name="cpu_graph_speed">Último minuto: velocidade média dos núcleos (% do máximo)</string>
+    <string name="cpu_graph_app">Último minuto: uso de CPU desta app</string>
+    <string name="mem_graph">Último minuto: memória usada</string>
 </resources>

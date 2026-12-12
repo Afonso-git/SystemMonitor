@@ -65,4 +65,16 @@ class CpuReaderTest {
         assertEquals(0, CpuReader.appCpuPercent(100, 1000, 0))
         assertEquals(100, CpuReader.appCpuPercent(9000, 1000, 1))
     }
+
+    @Test
+    fun `average speed is the mean of cur over max`() {
+        assertEquals(50, CpuReader.averageSpeedPercent(listOf(1000, 500), listOf(2000, 1000)))
+        assertEquals(25, CpuReader.averageSpeedPercent(listOf(500, null), listOf(2000, 2000)))
+    }
+
+    @Test
+    fun `average speed is null without data`() {
+        assertEquals(null, CpuReader.averageSpeedPercent(listOf(null, null), listOf(2000, 2000)))
+        assertEquals(null, CpuReader.averageSpeedPercent(emptyList(), emptyList()))
+    }
 }

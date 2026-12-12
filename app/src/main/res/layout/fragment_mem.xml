@@ -15,7 +15,6 @@
         android:textSize="24sp"
         android:textStyle="bold"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.497"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
@@ -23,14 +22,12 @@
         android:id="@+id/memoryUsageLabel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginTop="64dp"
         android:text="@string/mem_usage_label"
         android:textSize="20sp"
-        app:layout_constraintBottom_toTopOf="@+id/memoryProgressBar"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.4"
-        app:layout_constraintVertical_chainStyle="packed" />
+        app:layout_constraintTop_toBottomOf="@+id/titleMemory" />
 
     <ProgressBar
         android:id="@+id/memoryProgressBar"
@@ -40,11 +37,10 @@
         android:layout_marginStart="32dp"
         android:layout_marginTop="16dp"
         android:layout_marginEnd="32dp"
-        tools:progress="65"
-        app:layout_constraintBottom_toTopOf="@+id/memoryUsageText"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/memoryUsageLabel" />
+        app:layout_constraintTop_toBottomOf="@+id/memoryUsageLabel"
+        tools:progress="65" />
 
     <TextView
         android:id="@+id/memoryUsageText"
@@ -52,7 +48,6 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:textSize="16sp"
-        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="@+id/memoryProgressBar"
         app:layout_constraintStart_toStartOf="@+id/memoryProgressBar"
         app:layout_constraintTop_toBottomOf="@+id/memoryProgressBar"
@@ -66,7 +61,7 @@
         android:textSize="18sp"
         app:layout_constraintStart_toStartOf="@+id/memoryProgressBar"
         app:layout_constraintTop_toBottomOf="@+id/memoryUsageText"
-        tools:text="Low Memory: No" />
+        tools:text="Low memory: No" />
 
     <TextView
         android:id="@+id/thresholdMemory"
@@ -76,6 +71,31 @@
         android:textSize="18sp"
         app:layout_constraintStart_toStartOf="@+id/lowMemoryStatus"
         app:layout_constraintTop_toBottomOf="@+id/lowMemoryStatus"
-        tools:text="Threshold: 750 MB" />
+        tools:text="Low memory threshold: 750 MB" />
+
+    <TextView
+        android:id="@+id/memoryGraphLabel"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="32dp"
+        android:layout_marginTop="32dp"
+        android:layout_marginEnd="32dp"
+        android:text="@string/mem_graph"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/thresholdMemory" />
+
+    <com.example.systemmonitor.ui.LineGraphView
+        android:id="@+id/memoryGraph"
+        android:layout_width="0dp"
+        android:layout_height="120dp"
+        android:layout_marginStart="32dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="32dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/memoryGraphLabel" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

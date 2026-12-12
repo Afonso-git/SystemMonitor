@@ -35,6 +35,18 @@ class CpuReader(
 
     companion object {
         /**
+         * Average speed of the cores as a percentage of their maximum, a rough measure of how
+         * busy the CPU is (cores slow down when idle). Null when no core reports both values.
+         */
+        fun averageSpeedPercent(current: List<Int?>, max: List<Int?>): Int? {
+            val ratios = current.zip(max).mapNotNull { (cur, top) ->
+                if (cur != null && top != null && top > 0) cur.toDouble() / top else null
+            }
+            if (ratios.isEmpty()) return null
+            return (ratios.average() * 100).toInt().coerceIn(0, 100)
+        }
+
+        /**
          * CPU used by this app between two samples, as a percentage of all cores.
          *
          * @param cpuTimeDeltaMs CPU time the process used between samples (Process.getElapsedCpuTime)
