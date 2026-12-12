@@ -9,12 +9,18 @@ on:
       - "scripts/screenshots.sh"
       - ".github/workflows/screenshots.yml"
 
+permissions:
+  contents: write
+
 jobs:
   screenshots:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          # On a PR, check out the PR branch itself so the screenshots can be committed to it
+          ref: ${{ github.head_ref || github.ref_name }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -40,3 +46,21 @@ jobs:
         with:
           name: screenshots
           path: docs/screenshots/*.png
+      - name: Commit screenshots to the branch
+        # Run it by hand (Actions > Screenshots > Run workflow) to refresh the README images.
+        # On a PR it only adds them when the branch has none yet, so PRs are not flooded with image commits.
+        # Pushes made with GITHUB_TOKEN do not start new workflow runs, so this cannot loop.
+        if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ] && git ls-files --error-unmatch docs/screenshots/cpu.png >/dev/null 2>&1; then
+            echo "Screenshots already committed; run the workflow by hand to refresh them"
+            exit 0
+          fi
+          git add docs/screenshots/*.png
+          if git diff --cached --quiet; then
+            echo "Screenshots unchanged"
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "Update screenshots"
+          git push
